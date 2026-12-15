@@ -1,79 +1,79 @@
 # Safari-Yuk
 
-SafariYuk adalah aplikasi web untuk booking tiket wisata Taman Safari. Pengunjung bisa melihat paket wisata, memesan tiket untuk tanggal kunjungan tertentu, dan mendapatkan **e-ticket dengan QR Code**. Admin bisa mengelola paket tiket yang tersedia.
+SafariYuk is a web application for booking tickets to Taman Safari. Visitors can browse tour packages, book tickets for a specific visit date, and receive an **e-ticket with a QR code**. Admins can manage the available ticket packages.
 
-![Skema Database](schema.drawio.png)
+![Database Schema](schema.drawio.png)
 
-## Fitur
+## Features
 
-**Pengunjung (customer)**
-- Register dan login (password di-hash dengan bcrypt)
-- Melihat daftar paket wisata beserta kategorinya
-- Mencari paket berdasarkan nama dan mengurutkan A–Z / Z–A
-- Booking tiket dengan memilih tanggal kunjungan (tidak boleh tanggal yang sudah lewat)
-- Mendapat kode booking unik secara otomatis dan e-ticket ber-QR Code
-- Melihat daftar booking milik sendiri beserta statusnya (Aktif / Sudah lewat)
-- Membatalkan booking
+**Visitors (customer)**
+- Register and log in (passwords hashed with bcrypt)
+- Browse tour packages along with their categories
+- Search packages by name and sort A–Z / Z–A
+- Book a ticket by choosing a visit date (past dates are not allowed)
+- Automatically receive a unique booking code and an e-ticket with a QR code
+- View your own bookings and their status (Active / Past)
+- Cancel a booking
 
 **Admin**
-- Melihat seluruh paket tiket
-- Mengedit nama, deskripsi, dan kategori paket
-- Menghapus paket tiket
+- View all ticket packages
+- Edit a package's name, description, and categories
+- Delete ticket packages
 
-## Teknologi
+## Tech Stack
 
-| Bagian         | Yang dipakai                      |
+| Part           | Used                              |
 | -------------- | --------------------------------- |
 | Server         | Node.js, Express                  |
-| Tampilan       | EJS                               |
+| Views          | EJS                               |
 | Database       | PostgreSQL                        |
 | ORM            | Sequelize, Sequelize CLI          |
-| Autentikasi    | express-session, bcryptjs         |
+| Authentication | express-session, bcryptjs         |
 | E-ticket       | qrcode                            |
 
-## Struktur Database
+## Database Structure
 
-| Tabel              | Keterangan                                              |
-| ------------------ | ------------------------------------------------------- |
-| `Users`            | Akun login (email, password, role `admin`/`customer`)   |
-| `Profiles`         | Data diri user (nama lengkap, no. HP), one-to-one       |
-| `Tickets`          | Paket wisata (nama, deskripsi)                          |
-| `Categories`       | Kategori paket                                          |
-| `TicketCategories` | Tabel penghubung many-to-many Ticket ↔ Category         |
-| `Bookings`         | Pesanan tiket (tanggal kunjungan, kode booking unik)    |
+| Table              | Description                                                 |
+| ------------------ | ----------------------------------------------------------- |
+| `Users`            | Login accounts (email, password, role `admin`/`customer`)   |
+| `Profiles`         | User personal details (full name, phone number), one-to-one |
+| `Tickets`          | Tour packages (name, description)                           |
+| `Categories`       | Package categories                                          |
+| `TicketCategories` | Many-to-many junction table between Ticket ↔ Category       |
+| `Bookings`         | Ticket bookings (visit date, unique booking code)           |
 
-## Cara Menjalankan
+## Getting Started
 
-### 1. Prasyarat
+### 1. Prerequisites
 - Node.js
-- PostgreSQL yang sedang berjalan
+- A running PostgreSQL instance
 
-### 2. Install dependency
+### 2. Install dependencies
 ```bash
 npm install
 ```
 
-### 3. Atur koneksi database
-Sesuaikan username, password, dan nama database di [config/config.json](config/config.json) dengan PostgreSQL di komputermu.
+### 3. Configure the database connection
+Set the username, password, and database name in [config/config.json](config/config.json) to match your local PostgreSQL setup.
 
-### 4. Buat database, jalankan migration, dan isi data awal
+### 4. Create the database, run migrations, and seed initial data
 ```bash
 npx sequelize-cli db:create
 npx sequelize-cli db:migrate
 npx sequelize-cli db:seed:all
 ```
 
-### 5. Jalankan aplikasi
+### 5. Run the app
 ```bash
-npm start      # mode biasa
-npm run dev    # mode development (auto-restart dengan nodemon)
+npm start      # normal mode
+npm run dev    # development mode (auto-restart with nodemon)
 ```
 
-Buka di browser: http://localhost:3000
+Open in your browser: http://localhost:3000
 
-## Akun Demo
+## Demo Accounts
 
-Akun berikut dibuat oleh seeder (dari [data/users.json](data/users.json)):
+The following accounts are created by the seeder (from [data/users.json](data/users.json)):
 
 | Role     | Email                 | Password     |
 | -------- | --------------------- | ------------ |
@@ -81,40 +81,40 @@ Akun berikut dibuat oleh seeder (dari [data/users.json](data/users.json)):
 | Admin    | mike@mail.com         | mike12345    |
 | Customer | budi@mail.com         | budi12345    |
 
-## Daftar Route
+## Routes
 
-| Method | Route                     | Akses    | Keterangan                    |
-| ------ | ------------------------- | -------- | ----------------------------- |
-| GET    | `/`                       | Publik   | Halaman landing               |
-| GET    | `/register`               | Publik   | Form register                 |
-| POST   | `/register`               | Publik   | Proses register               |
-| GET    | `/login`                  | Publik   | Form login                    |
-| POST   | `/login`                  | Publik   | Proses login                  |
-| GET    | `/logout`                 | Login    | Logout                        |
-| GET    | `/tickets`                | Login    | Daftar paket (search & sort)  |
-| GET    | `/tickets/:id/book`       | Login    | Form booking                  |
-| POST   | `/tickets/:id/book`       | Login    | Proses booking                |
-| GET    | `/bookings`               | Login    | Daftar booking saya           |
-| GET    | `/bookings/:id`           | Login    | E-ticket + QR Code            |
-| POST   | `/bookings/:id/cancel`    | Login    | Batalkan booking              |
-| GET    | `/admin/tickets`          | Admin    | Kelola paket tiket            |
-| GET    | `/admin/tickets/:id/edit` | Admin    | Form edit paket               |
-| POST   | `/admin/tickets/:id/edit` | Admin    | Simpan perubahan paket        |
-| POST   | `/admin/tickets/:id/delete` | Admin  | Hapus paket                   |
+| Method | Route                       | Access    | Description                   |
+| ------ | --------------------------- | --------- | ----------------------------- |
+| GET    | `/`                         | Public    | Landing page                  |
+| GET    | `/register`                 | Public    | Registration form             |
+| POST   | `/register`                 | Public    | Handle registration           |
+| GET    | `/login`                    | Public    | Login form                    |
+| POST   | `/login`                    | Public    | Handle login                  |
+| GET    | `/logout`                   | Logged in | Log out                       |
+| GET    | `/tickets`                  | Logged in | Package list (search & sort)  |
+| GET    | `/tickets/:id/book`         | Logged in | Booking form                  |
+| POST   | `/tickets/:id/book`         | Logged in | Handle booking                |
+| GET    | `/bookings`                 | Logged in | My bookings                   |
+| GET    | `/bookings/:id`             | Logged in | E-ticket + QR code            |
+| POST   | `/bookings/:id/cancel`      | Logged in | Cancel a booking              |
+| GET    | `/admin/tickets`            | Admin     | Manage ticket packages        |
+| GET    | `/admin/tickets/:id/edit`   | Admin     | Edit package form             |
+| POST   | `/admin/tickets/:id/edit`   | Admin     | Save package changes          |
+| POST   | `/admin/tickets/:id/delete` | Admin     | Delete a package              |
 
-## Struktur Folder
+## Folder Structure
 
 ```
 SafariYuk/
-├── app.js            # Entry point aplikasi
-├── config/           # Konfigurasi database
-├── controllers/      # Logika tiap fitur (User, Ticket, Booking)
-├── data/             # Data JSON untuk seeder
-├── helpers/          # Fungsi bantu (bcrypt, format tanggal, kode booking)
-├── migrations/       # Migration Sequelize
-├── models/           # Model Sequelize
-├── public/css/       # File CSS
-├── routes/           # Definisi route
-├── seeders/          # Seeder Sequelize
-└── views/            # Template EJS
+├── app.js            # Application entry point
+├── config/           # Database configuration
+├── controllers/      # Feature logic (User, Ticket, Booking)
+├── data/             # JSON data for seeders
+├── helpers/          # Utility functions (bcrypt, date formatting, booking code)
+├── migrations/       # Sequelize migrations
+├── models/           # Sequelize models
+├── public/css/       # CSS files
+├── routes/           # Route definitions
+├── seeders/          # Sequelize seeders
+└── views/            # EJS templates
 ```
